@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ board.name }} · 数据评审看板</title>
+<link rel="stylesheet" href="static/app.css">
+<script defer src="static/wavesurfer.min.js"></script>
+<script defer src="static/app.js"></script>
+</head>
+<body data-board="{{ board.name }}" data-scope="{{ scope }}">
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ page_url('list', board=board.name) }}"><span aria-hidden="true">▥</span> 数据评审看板</a>
+    <form method="get" action="list" class="board-switch">
+      <label for="board-select">看板</label>
+      <select id="board-select" name="board">
+        {% for project, names in projects.items() %}
+        <optgroup label="{{ project }}">
+          {% for n in names %}
+          <option value="{{ n }}"{% if n == board.name %} selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </optgroup>
+        {% endfor %}
+        {% for n in ungrouped_boards %}
+        <option value="{{ n }}"{% if n == board.name %} selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+      <noscript><button type="submit">切换</button></noscript>
+    </form>
+    <div class="topbar-actions">
+      {% block topbar_extra %}{% endblock %}
+      <form method="post" action="refresh" class="refresh">
+        <input type="hidden" name="board" value="{{ board.name }}">
+        <input type="hidden" name="back" value="{{ back_url }}">
+        <button type="submit" class="secondary">刷新数据</button>
+      </form>
+    </div>
+  </div>
+</header>
+<main class="workspace">
+  {% if error %}<pre class="error">{{ error }}</pre>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<dialog id="field-editor" aria-labelledby="edit-title">
+  <div class="dialog-head">
+    <h2 id="edit-title">编辑字段</h2>
+    <form method="dialog"><button type="submit" class="secondary">关闭</button></form>
+  </div>
+  <form class="field-edit" method="post" action="edit">
+    <label class="stack">新值<textarea name="value" rows="8" required></textarea></label>
+    <p class="hint" id="edit-hint"></p>
+    <div class="actions">
+      <button type="submit" disabled>保存到源文件</button>
+      <span role="status" class="save-status"></span>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

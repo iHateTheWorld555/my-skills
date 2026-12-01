@@ -1,0 +1,40 @@
+{% macro edit_attributes(alias, row_id, node) -%}
+data-alias="{{ alias }}" data-row="{{ row_id }}" data-parts='{{ node.parts | tojson }}' data-label="{{ node.path }}"
+{%- endmacro %}
+
+{% macro annotation(node, spec, alias, row_id) -%}
+<form class="field-edit annotation" method="post" action="edit" {{ edit_attributes(alias, row_id, node) }}
+      data-kind="{{ spec.kind }}" data-expected='{{ node.value | tojson }}'>
+  {% if spec.kind == 'text' %}
+  <textarea aria-label="{{ node.label }}" name="value" rows="3" placeholder="填写备注">{{ node.value if node.value is string else '' }}</textarea>
+  {% elif spec.kind == 'single' %}
+  <select aria-label="{{ node.label }}" name="value">
+    <option value="">未选择</option>
+    {% for option in spec.options %}
+    <option value="{{ option }}"{% if node.value == option %} selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select>
+  {% else %}
+  <fieldset class="choices">
+    <legend class="sr-only">{{ node.label }}</legend>
+    {% for option in spec.options %}
+    <label><input type="checkbox" name="value" value="{{ option }}"{% if node.kind == 'array' and option in node.value %} checked{% endif %}>{{ option }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <div class="actions">
+    <button class="secondary" type="submit">保存标注</button>
+    <span role="status" class="save-status"></span>
+  </div>
+</form>
+{%- endmacro %}
+
+{% macro field_visibility() -%}
+<details class="field-visibility">
+  <summary>显示字段</summary>
+  <div class="field-menu">
+    <div class="field-options"></div>
+    <button class="secondary show-all-fields" type="button">显示全部</button>
+  </div>
+</details>
+{%- endmacro %}

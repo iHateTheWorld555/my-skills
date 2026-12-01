@@ -1,0 +1,32 @@
+{% from "_edit.html" import annotation, edit_attributes %}
+{% macro render_node(node, featured, board, alias, row_id, depth=0) %}
+  {% set review = board.review_field(node.path, node.parts[-1]) if node.parts else none %}
+  {% if review and alias %}
+    <div class="annotation-card" data-hide-field="{{ node.path }}">
+      <span class="key">{{ node.label }}</span>
+      <span class="tag">人工标注</span>
+      {{ annotation(node, review, alias, row_id) }}
+    </div>
+  {% elif node.is_leaf %}
+    <div class="leaf"{% if node.parts %} data-hide-field="{{ node.path }}"{% endif %}>
+      <span class="key">{{ node.label }}</span>
+      <span class="val{% if node.media %} path{% endif %}">{{ pretty(node.value) }}</span>
+      {% if alias and node.parts %}
+      <button class="edit-trigger" type="button" aria-label="编辑 {{ node.path }}" {{ edit_attributes(alias, row_id, node) }}>编辑</button>
+      {% endif %}
+    </div>
+  {% else %}
+    <details class="branch"{% if node.parts %} data-hide-field="{{ node.path }}"{% endif %}{% if depth == 0 or node.label in featured %} open{% endif %}>
+      <summary>
+        <span class="key">{{ node.label or '整行字段' }}</span>
+        <span class="muted">{{ '对象' if node.kind == 'object' else '数组' }} · {{ node.children|length }} 项</span>
+      </summary>
+      <div class="children">
+        {% if alias and node.parts %}
+        <button class="edit-trigger" type="button" {{ edit_attributes(alias, row_id, node) }}>编辑整个字段</button>
+        {% endif %}
+        {% for child in node.children %}{{ render_node(child, featured, board, alias, row_id, depth + 1) }}{% endfor %}
+      </div>
+    </details>
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "_media.html" import render_media %}
+{% from "_edit.html" import annotation, field_visibility %}
+{% set scope = "list" %}
+{% macro retain(exclude=()) -%}
+  <input type="hidden" name="board" value="{{ board.name }}">
+  {% for key, value in state.items() if key not in exclude and value is not none %}
+  <input type="hidden" name="{{ key }}" value="{{ value }}">
+  {% endfor %}
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ board.project or '数据集' }} / 记录列表</p>
+    <h1>{{ board.name }}</h1>
+  </div>
+  {{ field_visibility() }}
+</div>
+<div class="layout-list">
+  <aside class="sidebar" aria-label="筛选和排序">
+    <section class="panel filter-panel">
+      <h2>字段筛选</h2>
+      <form method="get" action="list" id="field-filters">
+        {{ retain(('filters', 'where', 'page')) }}
+        <input type="hidden" name="filters" id="filter-state" value="{{ state.filters }}">
+        <label class="stack">字段
+          <select id="fb-field">
+            {% for field in fields %}<option value="{{ field.label }}">{{ field.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <div class="filter-inputs">
+          <select id="fb-op" aria-label="匹配方式">
+            <option value="eq">等于</option><option value="contains">包含</option>
+          </select>
+          <input id="fb-value" type="text" list="filter-values" aria-label="筛选值" placeholder="选择或输入值">
+          <datalist id="filter-values"></datalist>
+        </div>
+        <button type="button" class="secondary" id="fb-add">添加条件</button>
+        <ul id="filter-list" class="filter-list" aria-label="已添加条件"></ul>
+        <details class="subpanel">
+          <summary>高级筛选{% if state.where %} · 已启用{% endif %}</summary>
+          <label class="stack">SQL WHERE 条件
+            <textarea id="where" name="where" rows="3" spellcheck="false">{{ state.where or '' }}</textarea>
+          </label>
+        </details>
+        <div class="actions">
+          <button type="submit">应用筛选</button><a class="quiet-link" href="{{ clear_url }}">清除筛选</a>
+        </div>
+      </form>
+    </section>
+    <section class="panel sort-panel">
+      <h2>排序</h2>
+      <form method="get" action="list">
+        {{ retain(('sort', 'dir', 'page')) }}
+        <select name="sort" aria-label="排序字段">
+          <option value="">按文件行序</option>
+          {% for field in fields %}
+          <option value="{{ field.label }}"{% if field.label == state.sort %} selected{% endif %}>{{ field.label }}</option>
+          {% endfor %}
+        </select>
+        <div class="actions">
+          <select name="dir" aria-label="排序方向">
+            <option value="asc"{% if state.dir == 'asc' %} selected{% endif %}>升序</option>
+            <option value="desc"{% if state.dir == 'desc' %} selected{% endif %}>降序</option>
+          </select>
+          <button type="submit" class="secondary">排序</button>
+        </div>
+      </form>
+    </section>
+    <details class="panel"{% if state.tj_path %} open{% endif %}>
+      <summary>临时关联</summary>
+      <form method="get" action="list">
+        {{ retain(('tj_path', 'tj_left', 'tj_right', 'page')) }}
+        <label class="stack">目标文件路径<input type="text" name="tj_path" value="{{ state.tj_path }}"></label>
+        <label class="stack">本看板字段
+          <select name="tj_left">
+            <option value="">请选择</option>
+            {% for field in fields %}
+            <option value="{{ field.label }}"{% if field.label == state.tj_left %} selected{% endif %}>{{ field.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="stack">目标文件字段<input type="text" name="tj_right" value="{{ state.tj_right }}"></label>
+        <div class="actions">
+          <button type="submit" class="secondary">执行关联</button>
+          {% if state.tj_path %}<button type="submit" class="secondary" name="clear_join" value="1">取消关联</button>{% endif %}
+        </div>
+      </form>
+    </details>
+  </aside>
+
+  <div class="main">
+    <div class="toolbar">
+      <span class="count">共 {{ total }} {{ '组样本' if board.review_group else '行' }}</span>
+      <nav class="pager" aria-label="列表翻页">
+        {% if state.page > 1 %}
+        <a href="{{ page_url('list', board=board.name, **dict(state, page=state.page-1)) }}">← 上一页</a>
+        {% else %}<span class="disabled">← 上一页</span>{% endif %}
+        <form method="get" action="list" class="jump">
+          {{ retain(('page',)) }}
+          <input type="number" name="page" value="{{ state.page }}" min="1" max="{{ page_count }}" aria-label="页码">
+          <span class="muted">/ {{ page_count }}</span>
+        </form>
+        {% if state.page < page_count %}
+        <a href="{{ page_url('list', board=board.name, **dict(state, page=state.page+1)) }}">下一页 →</a>
+        {% else %}<span class="disabled">下一页 →</span>{% endif %}
+      </nav>
+    </div>
+    {% if rows %}
+    <div class="table-wrap" tabindex="0" aria-label="记录表格，可横向滚动">
+      <table class="rows">
+        <thead><tr><th scope="col">{{ '样本' if board.review_group else '行号' }}</th>
+          {% for column in columns %}
+          <th>{{ column.name }}{% if column.missing %}<br><span class="hint">主文件里没这个字段</span>{% endif %}</th>
+          {% endfor %}
+          {% if not columns and not rows[0].cells %}<th data-hide-field="整行内容">整行内容</th>{% endif %}
+          {% if has_extra_audio %}<th data-hide-field="音频入口">音频入口</th>{% endif %}
+        </tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td class="rid"><a href="{{ page_url('detail', board=board.name, row=row.row_id, **state) }}">{{ row.case if row.case is not none else row.row_id }} <span aria-hidden="true">↗</span></a></td>
+            {% for node, media in row.cells %}
+            {% set column = columns[loop.index0] %}
+            <td data-hide-field="{{ column.name }}">
+              {% set review = board.review_field(node.path, node.parts[-1]) if node else none %}
+              {% set audio = media | selectattr("kind", "equalto", "audio") | list %}
+              {% if review %}{{ annotation(node, review, board.main_alias, row.row_id) }}
+              {% elif audio %}
+                {% for item in audio %}{{ render_media(item, board, true) }}{% endfor %}
+              {% elif node %}<span class="cell-text">{{ cell_text(node.value) }}</span>{% endif %}
+            </td>
+            {% endfor %}
+            {% if not columns and not row.cells %}<td data-hide-field="整行内容">{{ cell_text(row.raw) }}</td>{% endif %}
+            {% if has_extra_audio %}
+            <td data-hide-field="音频入口">
+              {% for item in row.extra_audio %}{{ render_media(item, board, true) }}{% endfor %}
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif not error %}
+    <div class="panel empty"><h2>没有符合条件的行</h2><p class="muted">可以调整或清除筛选条件。</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+name: 成组评审示例
+project: 看板示例
+data_files:
+  - alias: demo
+    path: data/review-demo.jsonl
+media_roots: [data]
+media_fields:
+  audio: audio
+list_columns: [case_id, text, audio, human_review-quality, human_review-tags]
+featured_fields: [meta]
+review_fields:
+  human_review-note:
+    type: text
+  human_review-quality:
+    type: single
+    options: [可用, 待复核]
+  human_review-tags:
+    type: multi
+    options: [发音, 停顿, 噪声]
+review_group:
+  case: case_id
+  variant: step
+  system: model

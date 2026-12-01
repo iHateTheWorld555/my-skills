@@ -1,0 +1,6 @@
+{"case_id":"demo-01","step":100,"model":"系统甲","text":"系统甲 · 100 步","audio":"review-demo-a.wav","meta":{"language":"zh","score":0.79},"human_review-note":"","human_review-quality":null,"human_review-tags":[]}
+{"case_id":"demo-01","step":100,"model":"系统乙","text":"系统乙 · 100 步","audio":"review-demo-b.wav","meta":{"language":"zh","score":0.77},"human_review-note":"","human_review-quality":null,"human_review-tags":[]}
+{"case_id":"demo-01","step":200,"model":"系统甲","text":"系统甲 · 200 步","audio":"review-demo-a.wav","meta":{"language":"zh","score":0.83},"human_review-note":"","human_review-quality":null,"human_review-tags":[]}
+{"case_id":"demo-01","step":200,"model":"系统乙","text":"系统乙 · 200 步","audio":"review-demo-b.wav","meta":{"language":"zh","score":0.82},"human_review-note":"","human_review-quality":null,"human_review-tags":[]}
+{"case_id":"demo-01","step":300,"model":"系统甲","text":"系统甲 · 300 步","audio":"review-demo-a.wav","meta":{"language":"zh","score":0.87},"human_review-note":"","human_review-quality":null,"human_review-tags":[]}
+{"case_id":"demo-01","step":300,"model":"系统乙","text":"系统乙 · 300 步","audio":"review-demo-b.wav","meta":{"language":"zh","score":0.85},"human_review-note":"","human_review-quality":null,"human_review-tags":[]}

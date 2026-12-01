@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_tree.html" import render_node %}
+{% from "_media.html" import render_media %}
+{% from "_edit.html" import field_visibility %}
+{% set scope = "detail" %}
+
+{% macro media_panel(items) -%}
+  <section class="panel media-panel">
+    <h2>媒体</h2>
+    {% for item in items %}{{ render_media(item, board) }}{% endfor %}
+  </section>
+{%- endmacro %}
+
+{% macro linked_panels(groups) -%}
+  {% for group in groups %}
+  <section class="panel">
+    <h2>{{ group.title }} <span class="muted">{{ group.rows|length }} 条</span></h2>
+    {% if group.rows %}
+    <div class="side-by-side">
+      {% for linked in group.rows %}
+      <div class="linked">
+        <p class="record-label">第 {{ linked.row_id }} 行</p>
+        {% for item in collect_media(linked.tree) if item.kind == 'audio' %}
+          {{ render_media(item, board, true) }}
+        {% endfor %}
+        {{ render_node(linked.tree, featured, board, group.alias, linked.row_id) }}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="hint">无数据</p>{% endif %}
+  </section>
+  {% endfor %}
+{%- endmacro %}
+
+{% block topbar_extra %}<a class="quiet-link" href="{{ list_url }}">← 回列表</a>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ board.project or '数据集' }} / {{ board.name }}</p>
+    <h1>{% if board.review_group %}样本 {{ case_label }}{% else %}第 {{ row_id }} 行{% endif %}</h1>
+  </div>
+  {{ field_visibility() }}
+</div>
+<div class="toolbar detail-toolbar">
+  <nav class="pager" aria-label="浏览记录" data-prev-key="ArrowLeft" data-next-key="ArrowRight">
+    {% if prev_id is not none %}
+    <a id="nav-prev" href="{{ page_url('detail', board=board.name, row=prev_id, variant=active, **state) }}">← 上一条</a>
+    {% else %}<span class="disabled">← 上一条</span>{% endif %}
+    {% if next_id is not none %}
+    <a id="nav-next" href="{{ page_url('detail', board=board.name, row=next_id, variant=active, **state) }}">下一条 →</a>
+    {% else %}<span class="disabled">下一条 →</span>{% endif %}
+  </nav>
+  {% if position %}<span class="muted">当前筛选下第 {{ position }} / {{ total }} 条</span>{% endif %}
+  <span class="keyboard-hint">← → 方向键可翻条</span>
+</div>
+
+{% if board.review_group and systems %}
+<section class="compare" aria-label="成组评审">
+  <div class="compare-head">
+    <h2>系统对比</h2>
+    <nav class="tab-strip" aria-label="切换变体">
+      {% for key, (label, _) in variants.items() %}
+      <a class="variant-tab" href="{{ page_url('detail', board=board.name, row=row_id, variant=key, **state) }}"{% if key == active %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <span class="hint">{{ systems|length }} 个系统</span>
+  </div>
+  <div class="side-by-side comparison">
+    {% for system, panels in systems.items() %}
+    <section class="system-card" data-system="{{ system }}">
+      <h3>{{ system }}</h3>
+      {% for panel in panels %}
+      <div class="system-row">
+        <p class="record-label">第 {{ panel.row_id }} 行</p>
+        {% if panel.media %}{{ media_panel(panel.media) }}{% endif %}
+        <section class="panel"><h2>记录字段</h2>{{ render_node(panel.tree, featured, board, board.main_alias, panel.row_id) }}</section>
+        {{ linked_panels(panel.groups) }}
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% elif systems %}
+{% set panel = systems[''][0] %}
+<div class="layout-detail{% if not panel.media %} no-media{% endif %}">
+  {% if panel.media %}<aside class="media-col">{{ media_panel(panel.media) }}</aside>{% endif %}
+  <div class="text-col">
+    <section class="panel">
+      <h2>主记录</h2>
+      {{ render_node(panel.tree, featured, board, board.main_alias, row_id) }}
+    </section>
+    {{ linked_panels(panel.groups) }}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% macro render_media(item, board, compact=false) -%}
+<div class="media{% if compact %} media-compact{% endif %}" data-hide-field="{{ item.field_path }}">
+  {% if compact and item.kind == 'audio' %}
+    <details class="inline-audio">
+      <summary>{{ item.label }} · 波形与播放</summary>
+      {{ waveform(item, board) }}
+    </details>
+  {% else %}
+    <div class="media-head">
+      <span class="key">{{ item.label }}</span>
+      <span class="muted path">{{ item.path }}</span>
+    </div>
+    {% if item.kind == 'audio' %}{{ waveform(item, board) }}
+    {% elif item.kind == 'video' %}<video controls preload="metadata" src="{{ media_url(item.path, board) }}"></video>
+    {% elif item.kind == 'image' %}<img loading="lazy" src="{{ media_url(item.path, board) }}" alt="{{ item.label }}">
+    {% else %}<p class="hint">这个格式浏览器内嵌不了，只显示路径。</p>{% endif %}
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro waveform(item, board) -%}
+<div class="ws" data-url="{{ media_url(item.path, board) }}"></div>
+<div class="ws-controls">
+  <button type="button" class="ws-play" disabled>播放 / 暂停</button>
+  <span class="ws-time muted">正在加载波形…</span>
+</div>
+<noscript><audio controls preload="none" src="{{ media_url(item.path, board) }}"></audio></noscript>
+{%- endmacro %}
