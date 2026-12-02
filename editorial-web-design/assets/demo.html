@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Notes</title>
+<style>
+  :root {
+    --paper: #fff;
+    --ink: #1a1d1b;
+    --muted: #5f6661;
+    --accent: #6f9c7a;
+    --accent-deep: #557a5e;
+    --rule: #d3dbd5;
+    --rule-soft: #e6e9e6;
+    --rule-faint: #dde2de;
+    --serif: "ET Book", Palatino, "Palatino Linotype", "Songti SC", "STSong",
+      "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+    --mono: "Plex Mono", ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--paper); }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 80px;
+  }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--accent-deep); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 0 48px; }
+
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 0; border-bottom: 1px solid var(--ink);
+    font-size: 14.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+  }
+  .top .brand { color: var(--ink); letter-spacing: .02em; text-transform: none; font-size: 19px; white-space: nowrap; }
+  .top nav { display: flex; gap: 30px; }
+  .top nav a { padding-bottom: 2px; }
+  .top nav a:hover, .top nav a[aria-current] { color: var(--ink); border-bottom: 1px solid var(--rule); }
+
+  .kicker { font-size: 14.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  .front {
+    display: grid; grid-template-columns: minmax(0, 1fr) 440px;
+    column-gap: 40px; padding-top: 56px;
+  }
+  .hero { padding-bottom: 56px; }
+  .hero h1 {
+    font-size: clamp(44px, 6.2vw, 88px); font-weight: 400; line-height: .98;
+    letter-spacing: -.025em; max-width: 14ch;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 23px; line-height: 1.52; margin-top: 34px; max-width: 56ch; }
+  .lede a { border-bottom: 1px solid var(--rule); }
+  .quote {
+    font-family: var(--mono); font-style: italic; font-size: 16px;
+    line-height: 1.6; color: var(--accent-deep); margin-top: 22px;
+  }
+  .meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 16px; font-size: 18px; }
+  .links a { display: inline-flex; align-items: center; gap: 7px; }
+  .links svg { width: 15px; height: 15px; color: var(--accent); }
+
+  .aside { border-left: 1px solid var(--rule-soft); padding-left: 28px; }
+  .aside h2 {
+    font-weight: 400; font-size: 33px; line-height: 1.1;
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 22px;
+  }
+  .aside h2 span { font-size: 14.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rail { list-style: none; border-left: 1px solid var(--rule); margin-left: 4px; }
+  .rail li { position: relative; padding: 0 0 26px 24px; }
+  .rail li::before {
+    content: ""; position: absolute; left: 0; top: 6px;
+    width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--accent);
+    transform: translateX(calc(-50% - .5px));
+  }
+  .rail li:first-child::before { background: var(--accent); }
+  .rail .date { font-size: 14.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .rail .title { font-size: 20px; line-height: 1.45; }
+  .rail .title a { border-bottom: 1px solid var(--rule); }
+  .rail .sub { font-size: 17px; font-style: italic; color: var(--muted); margin-top: 3px; }
+
+  .section { padding: 60px 0 0; }
+  .section-head { border-bottom: 1px solid var(--ink); padding-bottom: 12px; margin-bottom: 30px; }
+  .section-head h2 { font-size: 52px; font-weight: 400; letter-spacing: -.01em; }
+
+  .entry {
+    display: grid; grid-template-columns: 400px minmax(0, 1fr);
+    gap: 44px; padding-bottom: 34px; margin-bottom: 34px;
+    border-bottom: 1px solid var(--rule-faint);
+  }
+  .entry:last-child { border-bottom: none; margin-bottom: 0; }
+  .figure {
+    position: relative; width: 100%; aspect-ratio: 400 / 270;
+    border: 1px solid var(--rule-soft); border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: var(--paper);
+  }
+  .figure svg { width: 100%; height: 100%; }
+  .badge {
+    position: absolute; left: -10px; top: -11px;
+    background: var(--accent-deep); color: #fff;
+    font-size: 14.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    line-height: 1; padding: 9px 15px; border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(26, 29, 27, .18);
+  }
+  .entry h3 { font-size: 26px; font-weight: 400; line-height: 1.28; }
+  .entry .desc { font-size: 18px; line-height: 1.52; color: var(--muted); margin-top: 10px; }
+  .entry .desc b { font-weight: 400; color: var(--ink); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 9px; margin-top: 18px;
+    padding: 9px 16px; border-radius: 999px;
+    background: var(--accent-deep); color: #fff;
+    font-size: 14.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; line-height: 1;
+    transition: filter .15s, transform .15s;
+  }
+  .pill:hover { filter: brightness(.92); transform: translateY(-1px); color: #fff; }
+  .pill svg { width: 15px; height: 15px; }
+
+  .timeline { list-style: none; border-left: 1px solid var(--rule); margin-left: 4px; }
+  .timeline li { position: relative; padding: 0 0 22px 24px; }
+  .timeline li::before {
+    content: ""; position: absolute; left: 0; top: 6px;
+    width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--accent);
+    transform: translateX(calc(-50% - .5px));
+  }
+  .timeline li:first-child::before { background: var(--accent); }
+  .timeline .date { font-size: 14.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .timeline .title { font-size: 20px; }
+  .timeline .sub { font-size: 18px; font-style: italic; color: var(--muted); }
+
+  footer { margin-top: 70px; padding-top: 20px; border-top: 1px solid var(--ink); display: flex; justify-content: space-between; }
+
+  @media (max-width: 1060px) {
+    .front { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 32px; }
+    .hero h1 { font-size: 78px; }
+    .entry { grid-template-columns: 320px minmax(0, 1fr); gap: 32px; }
+    .section-head h2 { font-size: 42px; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 20px; }
+    .top { gap: 12px; }
+    .top nav { gap: 16px; }
+    .front { grid-template-columns: minmax(0, 1fr); padding-top: 30px; }
+    .hero { padding-bottom: 30px; }
+    .hero h1 { font-size: clamp(40px, 11vw, 64px); }
+    .lede { font-size: 18.5px; margin-top: 24px; }
+    .aside { border-left: none; border-top: 1px solid var(--rule-soft); padding: 22px 0 30px; }
+    .entry { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .section-head h2 { font-size: 36px; }
+    .entry h3 { font-size: 23px; }
+    footer { flex-direction: column; gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Field Notes</a>
+    <nav aria-label="Primary">
+      <a href="#" aria-current="page">Index</a>
+      <a href="#">Notes</a>
+      <a href="#">About</a>
+    </nav>
+  </header>
+
+  <div class="front">
+    <section class="hero">
+      <p class="kicker">Essay collection · 2026</p>
+      <h1 style="margin-top:18px">Notes on <em>quiet systems</em></h1>
+      <p class="lede">A small collection of essays on typography, tools, and the craft of reading closely. Written slowly, revised in public, and kept deliberately short.</p>
+      <p class="quote">“The page is a machine for thinking, not a container for decoration.”</p>
+      <div class="meta">
+        <span class="kicker">Topics</span>
+        <span style="font-style:italic">Typography, tools, attention</span>
+      </div>
+      <div class="links">
+        <a href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Index</a>
+        <a href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="6"/><path d="M16.5 16.5 21 21"/></svg>Search</a>
+        <a href="#"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v14H4z"/><path d="m4 6 8 6 8-6"/></svg>Subscribe</a>
+      </div>
+    </section>
+
+    <aside class="aside" aria-labelledby="recent-title">
+      <h2 id="recent-title">Recent <span>2026</span></h2>
+      <ul class="rail">
+        <li>
+          <p class="date">Nov 28</p>
+          <p class="title"><a href="#">The margin is a place to think</a></p>
+          <p class="sub">On annotation as a form of reading.</p>
+        </li>
+        <li>
+          <p class="date">Nov 14</p>
+          <p class="title"><a href="#">Small tools, long use</a></p>
+          <p class="sub">Why the boring utility wins.</p>
+        </li>
+        <li>
+          <p class="date">Oct 30</p>
+          <p class="title"><a href="#">Type at the edge of legibility</a></p>
+          <p class="sub">Notes from a week of proofs.</p>
+        </li>
+        <li>
+          <p class="date">Oct 12</p>
+          <p class="title"><a href="#">A shelf, not a stack</a></p>
+          <p class="sub">Organizing a reading queue.</p>
+        </li>
+      </ul>
+    </aside>
+  </div>
+
+  <section class="section" aria-labelledby="work-title">
+    <div class="section-head"><h2 id="work-title">Selected work</h2></div>
+
+    <article class="entry">
+      <div class="figure">
+        <span class="badge">Essay</span>
+        <svg viewBox="0 0 360 230" aria-hidden="true" fill="none" stroke="#1a1d1b" stroke-width="1">
+          <rect x="20" y="20" width="320" height="190" stroke="#e6e9e6"/>
+          <path d="M60 160h240M60 130h190M60 100h220M60 70h120" stroke="#5f6661"/>
+          <circle cx="300" cy="60" r="18" stroke="#6f9c7a" stroke-width="2"/>
+          <circle cx="300" cy="60" r="4" fill="#6f9c7a" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h3>Reading as a design problem</h3>
+        <p class="desc">A short essay on why <b>line length, rhythm, and silence</b> matter more than ornament. Includes a working checklist and three annotated page proofs.</p>
+        <a class="pill" href="#">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          Read essay
+        </a>
+      </div>
+    </article>
+
+    <article class="entry">
+      <div class="figure">
+        <span class="badge">Notes</span>
+        <svg viewBox="0 0 360 230" aria-hidden="true" fill="none" stroke="#1a1d1b" stroke-width="1">
+          <path d="M40 190h280" stroke="#d3dbd5"/>
+          <path d="M40 190V40" stroke="#d3dbd5"/>
+          <path d="M40 160c40 0 40-70 80-70s40 40 80 40 40-60 80-60" stroke="#557a5e" stroke-width="1.5"/>
+          <circle cx="120" cy="90" r="4" fill="#6f9c7a" stroke="none"/>
+          <circle cx="200" cy="130" r="4" fill="#6f9c7a" stroke="none"/>
+          <circle cx="280" cy="70" r="4" fill="#6f9c7a" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h3>A week of small measurements</h3>
+        <p class="desc">Seven days of tracking attention, output, and rest. The interesting result was not the average but the <b>shape of the interruptions</b>.</p>
+        <a class="pill" href="#">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          View notes
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="section" aria-labelledby="timeline-title">
+    <div class="section-head"><h2 id="timeline-title">Timeline</h2></div>
+    <ul class="timeline">
+      <li>
+        <p class="date">2026 · Now</p>
+        <p class="title">Writing Field Notes</p>
+        <p class="sub">A quarterly essay series on reading and tools.</p>
+      </li>
+      <li>
+        <p class="date">2025</p>
+        <p class="title">Typeset a small journal</p>
+        <p class="sub">Two issues, 96 pages each, set by hand.</p>
+      </li>
+      <li>
+        <p class="date">2024</p>
+        <p class="title">Built a reading queue</p>
+        <p class="sub">Plain text, one file, no sync.</p>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="kicker">Field Notes</span>
+    <span class="kicker">Updated December 2026</span>
+  </footer>
+</div>
+</body>
+</html>
